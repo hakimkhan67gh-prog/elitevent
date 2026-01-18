@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Events India | Premium Event Management Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 36px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: 1;
+        }
+        .btn-primary:hover::after {
+            opacity: 1;
+        }
+        .btn-primary span {
+            position: relative;
+            z-index: 2;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            padding: 16px 36px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        .section-subtitle {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 18px 24px;
+            color: white;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+        }
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .notification.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        .event-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .event-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.8));
+            z-index: 1;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+        }
+        .mobile-menu {
+            display: none;
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 30% 20%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(118, 75, 162, 0.3) 0%, transparent 50%);
+        }
+        .swiper-slide {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .job-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        .job-card:hover {
+            transform: translateY(-8px);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-color: #8b5cf6;
+        }
+        .location-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.15);
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #a78bfa;
+            margin: 5px;
+        }
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 2.5rem;
+            }
+            .mobile-menu {
+                display: block;
+            }
+            .desktop-menu {
+                display: none;
+            }
+            .btn-primary, .btn-secondary {
+                padding: 14px 28px;
+                font-size: 15px;
+            }
+        }
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .whatsapp-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(37, 211, 102, 0.3);
+        }
+        .location-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification System -->
+    <div id="notification" class="notification"></div>
+
+    <!-- WhatsApp Float Button -->
+    <a href="https://wa.me/919999999999?text=Hi%20Elite%20Events%20India%2C%20I%20want%20to%20book%20an%20event" 
+       target="_blank"
+       class="fixed bottom-6 right-6 z-50 whatsapp-btn">
+        <i class="fab fa-whatsapp text-xl"></i>
+        <span>Chat Now</span>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="glassmorphism mx-4 md:mx-8 mt-4 p-5 sticky top-4 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center">
+                    <i class="fas fa-glass-cheers text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-2xl font-bold text-white">Elite<span class="text-purple-400">Events</span><span class="text-yellow-400">India</span></span>
+                    <p class="text-xs text-gray-400">Since 2010</p>
+                </div>
+            </div>
+            
+            <div class="desktop-menu">
+                <ul class="flex space-x-10">
+                    <li><a href="#home" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Home</a></li>
+                    <li><a href="#events" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Events</a></li>
+                    <li><a href="#portfolio" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Portfolio</a></li>
+                    <li><a href="#services" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Services</a></li>
+                    <li><a href="#book" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Book Event</a></li>
+                    <li><a href="#careers" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Careers</a></li>
+                    <li><a href="#contact" class="text-gray-300 hover:text-white font-medium transition hover:text-purple-300">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="mobile-menu">
+                <button id="mobileMenuBtn" class="text-white text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden mt-5 pt-5 border-t border-gray-700">
+            <ul class="space-y-4">
+                <li><a href="#home" class="block text-gray-300 hover:text-white font-medium transition py-2">Home</a></li>
+                <li><a href="#events" class="block text-gray-300 hover:text-white font-medium transition py-2">Events</a></li>
+                <li><a href="#portfolio" class="block text-gray-300 hover:text-white font-medium transition py-2">Portfolio</a></li>
+                <li><a href="#services" class="block text-gray-300 hover:text-white font-medium transition py-2">Services</a></li>
+                <li><a href="#book" class="block text-gray-300 hover:text-white font-medium transition py-2">Book Event</a></li>
+                <li><a href="#careers" class="block text-gray-300 hover:text-white font-medium transition py-2">Careers</a></li>
+                <li><a href="#contact" class="block text-gray-300 hover:text-white font-medium transition py-2">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 md:px-8 py-8">
+        <!-- Hero Section -->
+        <section id="home" class="mb-20 hero-gradient">
+            <div class="glassmorphism p-10 md:p-16">
+                <div class="grid md:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                            Premium Event Management Across 
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-yellow-400">India</span>
+                        </h1>
+                        <p class="text-gray-300 text-xl mb-10 leading-relaxed">
+                            From Lucknow to Mumbai, Delhi to Bangalore – we bring excellence to every celebration. 
+                            With 500+ professional staff members, we ensure your event is unforgettable.
+                        </p>
+                        <div class="flex flex-wrap gap-6">
+                            <a href="#book" class="btn-primary">
+                                <span><i class="fas fa-calendar-check mr-3"></i>Book Your Event</span>
+                            </a>
+                            <a href="#careers" class="btn-secondary">
+                                <i class="fas fa-user-tie mr-3"></i>Join Our Team
+                            </a>
+                        </div>
+                        
+                        <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold text-purple-400 mb-2">500+</div>
+                                <div class="text-gray-300 text-sm">Professional Staff</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold text-green-400 mb-2">1200+</div>
+                                <div class="text-gray-300 text-sm">Events Managed</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold text-yellow-400 mb-2">28+</div>
+                                <div class="text-gray-300 text-sm">Cities Covered</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold text-pink-400 mb-2">24/7</div>
+                                <div class="text-gray-300 text-sm">Support</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="relative z-10">
+                            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Event Staff" 
+                                 class="rounded-3xl shadow-2xl">
+                        </div>
+                        <div class="absolute -bottom-6 -right-6 w-72 h-72 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full opacity-20 blur-3xl"></div>
+                        <div class="absolute -top-6 -left-6 w-60 h-60 bg-gradient-to-r from-pink-600 to-yellow-600 rounded-full opacity-20 blur-3xl"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Locations Section -->
+        <section id="locations" class="mb-20">
+            <h2 class="section-title text-center mb-6">Serving Across India</h2>
+            <p class="section-subtitle text-center">From Lucknow to major cities nationwide</p>
+            
+            <div class="glassmorphism p-10">
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-10">
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Lucknow</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Delhi NCR</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Mumbai</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Bangalore</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Hyderabad</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Chennai</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Kolkata</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Pune</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Jaipur</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Chandigarh</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> Ahmedabad</div>
+                    <div class="location-tag"><i class="fas fa-map-marker-alt mr-2"></i> + 15 More Cities</div>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-gray-300 text-lg mb-6">We cover all major cities with our professional event management teams</p>
+                    <button onclick="showBookingForm('All India Service')" class="btn-primary">
+                        <i class="fas fa-phone-alt mr-3"></i>Get Pan-India Quote
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section id="events" class="mb-20">
+            <h2 class="section-title text-center mb-6">Our Event Categories</h2>
+            <p class="section-subtitle text-center">Professional event management for every occasion</p>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="event-card glassmorphism overflow-hidden">
+                    <div class="relative">
+                        <div class="location-badge">Lucknow & Pan-India</div>
+                        <div class="w-full h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Wedding" 
+                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        </div>
+                    </div>
+                    <div class="p-8 relative z-10">
+                        <h3 class="text-2xl font-bold text-white mb-3">Wedding Events</h3>
+                        <p class="text-gray-300 mb-6">Complete wedding planning with decoration, catering, photography, and professional staff.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-purple-400 font-semibold text-lg">Starting from ₹2,50,000</span>
+                            <button onclick="showBookingForm('Wedding')" class="btn-primary text-sm">
+                                <i class="fas fa-heart mr-2"></i>Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="event-card glassmorphism overflow-hidden">
+                    <div class="relative">
+                        <div class="location-badge">Corporate India</div>
+                        <div class="w-full h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Corporate" 
+                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        </div>
+                    </div>
+                    <div class="p-8 relative z-10">
+                        <h3 class="text-2xl font-bold text-white mb-3">Corporate Events</h3>
+                        <p class="text-gray-300 mb-6">Conferences, product launches, team building, and corporate parties across India.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-purple-400 font-semibold text-lg">Starting from ₹1,50,000</span>
+                            <button onclick="showBookingForm('Corporate Event')" class="btn-primary text-sm">
+                                <i class="fas fa-briefcase mr-2"></i>Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="event-card glassmorphism overflow-hidden">
+                    <div class="relative">
+                        <div class="location-badge">All Major Cities</div>
+                        <div class="w-full h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Party" 
+                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        </div>
+                    </div>
+                    <div class="p-8 relative z-10">
+                        <h3 class="text-2xl font-bold text-white mb-3">Private Parties</h3>
+                        <p class="text-gray-300 mb-6">Birthdays, anniversaries, reunions, and special celebrations with professional staff.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-purple-400 font-semibold text-lg">Starting from ₹1,00,000</span>
+                            <button onclick="showBookingForm('Private Party')" class="btn-primary text-sm">
+                                <i class="fas fa-birthday-cake mr-2"></i>Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Slider Section -->
+        <section id="portfolio" class="mb-20">
+            <h2 class="section-title text-center mb-6">Our Work Portfolio</h2>
+            <p class="section-subtitle text-center">See our stunning event projects across India</p>
+            
+            <div class="glassmorphism p-8">
+                <div class="swiper portfolioSwiper">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div class="relative rounded-2xl overflow-hidden h-96">
+                                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+                                     alt="Event 1" 
+                                     class="w-full h-full object-cover">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                    <h3 class="text-2xl font-bold text-white">Luxury Wedding - Lucknow</h3>
+                                    <p class="text-gray-300">500+ guests, 50 staff members</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="relative rounded-2xl overflow-hidden h-96">
+                                <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+                                     alt="Event 2" 
+                                     class="w-full h-full object-cover">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                    <h3 class="text-2xl font-bold text-white">Corporate Conference - Delhi</h3>
+                                    <p class="text-gray-300">1000+ attendees, full event management</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="relative rounded-2xl overflow-hidden h-96">
+                                <img src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+                                     alt="Event 3" 
+                                     class="w-full h-full object-cover">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                    <h3 class="text-2xl font-bold text-white">Birthday Celebration - Mumbai</h3>
+                                    <p class="text-gray-300">300 guests, premium services</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="relative rounded-2xl overflow-hidden h-96">
+                                <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" 
+                                     alt="Event 4" 
+                                     class="w-full h-full object-cover">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                    <h3 class="text-2xl font-bold text-white">Product Launch - Bangalore</h3>
+                                    <p class="text-gray-300">Complete setup with 75+ staff</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="mb-20">
+            <h2 class="section-title text-center mb-6">Our Premium Services</h2>
+            <p class="section-subtitle text-center">Complete event solutions with 500+ professional staff</p>
+            
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="glassmorphism p-8 text-center hover:scale-105 transition-transform duration-300">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-users text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Staffing Services</h3>
+                    <p class="text-gray-300 text-sm mb-4">Waiters, bartenders, coordinators with professional training</p>
+                    <span class="text-purple-400 text-sm font-semibold">500+ Staff Available</span>
+                </div>
+                
+                <div class="glassmorphism p-8 text-center hover:scale-105 transition-transform duration-300">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-r from-pink-600 to-rose-600 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-utensils text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Catering</h3>
+                    <p class="text-gray-300 text-sm mb-4">Premium food & beverage services for all occasions</p>
+                    <span class="text-purple-400 text-sm font-semibold">All Cuisines</span>
+                </div>
+                
+                <div class="glassmorphism p-8 text-center hover:scale-105 transition-transform duration-300">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-photo-video text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Photography/Videography</h3>
+                    <p class="text-gray-300 text-sm mb-4">Professional photography & videography services</p>
+                    <span class="text-purple-400 text-sm font-semibold">4K Quality</span>
+                </div>
+                
+                <div class="glassmorphism p-8 text-center hover:scale-105 transition-transform duration-300">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-r from-green-600 to-emerald-600 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-music text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Entertainment</h3>
+                    <p class="text-gray-300 text-sm mb-4">DJ, bands, performers & professional sound systems</p>
+                    <span class="text-purple-400 text-sm font-semibold">Live Shows</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Booking Section -->
+        <section id="book" class="mb-20">
+            <h2 class="section-title text-center mb-6">Book Your Event</h2>
+            <p class="section-subtitle text-center">Fill the form and we'll get back within 30 minutes</p>
+            
+            <div class="glassmorphism p-10 max-w-5xl mx-auto">
+                <form id="bookingForm" class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Full Name *</label>
+                            <input type="text" id="clientName" class="input-field" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Email Address *</label>
+                            <input type="email" id="clientEmail" class="input-field" placeholder="your@email.com" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Mobile Number *</label>
+                            <input type="tel" id="clientPhone" class="input-field" placeholder="10-digit mobile number" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Event Location *</label>
+                            <select id="eventLocation" class="input-field" required>
+                                <option value="">Select City</option>
+                                <option value="Lucknow">Lucknow</option>
+                                <option value="Delhi NCR">Delhi NCR</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Other">Other City</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Event Type *</label>
+                            <select id="eventType" class="input-field" required>
+                                <option value="">Select Event Type</option>
+                                <option value="Wedding">Wedding</option>
+                                <option value="Corporate Conference">Corporate Conference</option>
+                                <option value="Product Launch">Product Launch</option>
+                                <option value="Birthday Party">Birthday Party</option>
+                                <option value="Anniversary">Anniversary</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Event Date *</label>
+                            <input type="date" id="eventDate" class="input-field" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Number of Guests *</label>
+                            <select id="guestCount" class="input-field" required>
+                                <option value="">Select Guests Range</option>
+                                <option value="1-100">1-100 Guests</option>
+                                <option value="101-300">101-300 Guests</option>
+                                <option value="301-500">301-500 Guests</option>
+                                <option value="501-1000">501-1000 Guests</option>
+                                <option value="1000+">1000+ Guests</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold text-lg">Additional Requirements</label>
+                            <textarea id="requirements" class="input-field h-32" placeholder="Tell us about your event requirements, staff needed, budget, etc..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <button type="submit" class="btn-primary w-full py-5 text-xl font-semibold">
+                            <i class="fas fa-paper-plane mr-3"></i> Submit Booking Request
+                        </button>
+                        <p class="text-center text-gray-400 mt-4">
+                            <i class="fas fa-shield-alt mr-2"></i>Your information is secure with us
+                        </p>
+                    </div>
+                </form>
+                
+                <div class="mt-10 grid md:grid-cols-3 gap-6">
+                    <div class="text-center p-6 glassmorphism">
+                        <i class="fas fa-clock text-3xl text-yellow-400 mb-4"></i>
+                        <h4 class="text-white font-bold mb-2">30-Minute Response</h4>
+                        <p class="text-gray-300 text-sm">We contact you within 30 minutes</p>
+                    </div>
+                    <div class="text-center p-6 glassmorphism">
+                        <i class="fas fa-rupee-sign text-3xl text-green-400 mb-4"></i>
+                        <h4 class="text-white font-bold mb-2">Best Price Guarantee</h4>
+                        <p class="text-gray-300 text-sm">Competitive pricing across India</p>
+                    </div>
+                    <div class="text-center p-6 glassmorphism">
+                        <i class="fas fa-headset text-3xl text-purple-400 mb-4"></i>
+                        <h4 class="text-white font-bold mb-2">24/7 Support</h4>
+                        <p class="text-gray-300 text-sm">Dedicated support team</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Careers Section -->
+        <section id="careers" class="mb-20">
+            <h2 class="section-title text-center mb-6">Join Our Team</h2>
+            <p class="section-subtitle text-center">Become part of India's leading event management team</p>
+            
+            <div class="glassmorphism p-10">
+                <div class="grid md:grid-cols-2 gap-10 mb-10">
+                    <div>
+                        <h3 class="text-3xl font-bold text-white mb-6">Why Work With Us?</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-400 text-xl mr-3 mt-1"></i>
+                                <span class="text-gray-300">Competitive salary with performance bonuses</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-400 text-xl mr-3 mt-1"></i>
+                                <span class="text-gray-300">Professional training & skill development</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-400 text-xl mr-3 mt-1"></i>
+                                <span class="text-gray-300">Work across premium events in India</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-400 text-xl mr-3 mt-1"></i>
+                                <span class="text-gray-300">Flexible schedules & growth opportunities</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-400 text-xl mr-3 mt-1"></i>
+                                <span class="text-gray-300">Health insurance & other benefits</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="mt-8">
+                            <a href="#jobApplication" class="btn-primary inline-block">
+                                <i class="fas fa-file-alt mr-3"></i>Apply Now
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-3xl font-bold text-white mb-6">Current Openings</h3>
+                        <div class="space-y-6">
+                            <div class="job-card">
+                                <h4 class="text-xl font-bold text-white mb-2">Event Manager</h4>
+                                <p class="text-gray-300 mb-3">2+ years experience, leadership skills required</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="px-3 py-1 bg-purple-900/30 text-purple-300 rounded-full text-sm">₹25,000 - ₹45,000/month</span>
+                                    <span class="px-3 py-1 bg-blue-900/30 text-blue-300 rounded-full text-sm">Lucknow, Delhi, Mumbai</span>
+                                </div>
+                                <button onclick="applyForJob('Event Manager')" class="btn-secondary text-sm">
+                                    <i class="fas fa-arrow-right mr-2"></i>Apply
+                                </button>
+                            </div>
+                            
+                            <div class="job-card">
+                                <h4 class="text-xl font-bold text-white mb-2">Professional Waiters</h4>
+                                <p class="text-gray-300 mb-3">Training provided, good communication skills</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="px-3 py-1 bg-purple-900/30 text-purple-300 rounded-full text-sm">₹15,000 - ₹25,000/month</span>
+                                    <span class="px-3 py-1 bg-blue-900/30 text-blue-300 rounded-full text-sm">Pan-India Openings</span>
+                                </div>
+                                <button onclick="applyForJob('Professional Waiter')" class="btn-secondary text-sm">
+                                    <i class="fas fa-arrow-right mr-2"></i>Apply
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Job Application Form -->
+                <div id="jobApplication" class="mt-12 pt-10 border-t border-gray-700">
+                    <h3 class="text-3xl font-bold text-white mb-8 text-center">Apply For Position</h3>
+                    <form id="jobApplicationForm" class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Full Name *</label>
+                                <input type="text" id="jobName" class="input-field" placeholder="Your full name" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Mobile Number *</label>
+                                <input type="tel" id="jobMobile" class="input-field" placeholder="10-digit mobile number" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Email Address</label>
+                                <input type="email" id="jobEmail" class="input-field" placeholder="your@email.com">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">City *</label>
+                                <input type="text" id="jobCity" class="input-field" placeholder="Your current city" required>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Position Applying For *</label>
+                                <select id="jobPosition" class="input-field" required>
+                                    <option value="">Select Position</option>
+                                    <option value="Event Manager">Event Manager</option>
+                                    <option value="Professional Waiter">Professional Waiter</option>
+                                    <option value="Bartender">Bartender</option>
+                                    <option value="Event Coordinator">Event Coordinator</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Experience (Years)</label>
+                                <input type="number" id="jobExperience" class="input-field" placeholder="Years of experience" min="0">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Upload Resume (PDF/DOC)</label>
+                                <input type="file" id="jobResume" class="input-field p-2" accept=".pdf,.doc,.docx">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white mb-3 font-semibold">Why do you want to join us?</label>
+                                <textarea id="jobMessage" class="input-field h-32" placeholder="Briefly tell us about yourself..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <button type="submit" class="btn-primary w-full py-5 text-xl">
+                                <i class="fas fa-user-tie mr-3"></i> Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="mb-16">
+            <h2 class="section-title text-center mb-6">Contact Us</h2>
+            <p class="section-subtitle text-center">Get in touch for premium event solutions</p>
+            
+            <div class="grid md:grid-cols-2 gap-10">
+                <div class="glassmorphism p-10">
+                    <h3 class="text-3xl font-bold text-white mb-8">Send Message</h3>
+                    <form id="contactForm" class="space-y-6">
+                        <div>
+                            <label class="block text-white mb-3 font-semibold">Name *</label>
+                            <input type="text" id="contactName" class="input-field" placeholder="Your name" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold">Email *</label>
+                            <input type="email" id="contactEmail" class="input-field" placeholder="your@email.com" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold">Subject *</label>
+                            <input type="text" id="contactSubject" class="input-field" placeholder="Subject" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-white mb-3 font-semibold">Message *</label>
+                            <textarea id="contactMessage" class="input-field h-48" placeholder="Your message..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary w-full py-4">
+                            <i class="fas fa-paper-plane mr-3"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="space-y-8">
+                    <div class="glassmorphism p-8">
+                        <h3 class="text-2xl font-bold text-white mb-6">Contact Information</h3>
+                        <div class="space-y-6">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-map-marker-alt text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white font-semibold text-lg">Head Office (Lucknow)</p>
+                                    <p class="text-gray-300">123 Event Street, Gomti Nagar, Lucknow, UP 226010</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-green-600 to-emerald-600 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-phone text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white font-semibold text-lg">Phone Numbers</p>
+                                    <p class="text-gray-300">+91 99999 99999 (Lucknow)</p>
+                                    <p class="text-gray-300">+91 88888 88888 (All India)</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-envelope text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white font-semibold text-lg">Email Address</p>
+                                    <p class="text-gray-300">info@eliteeventsindia.com</p>
+                                    <p class="text-gray-300">careers@eliteeventsindia.com</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-600 to-orange-600 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-clock text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white font-semibold text-lg">Business Hours</p>
+                                    <p class="text-gray-300">Monday - Sunday: 8:00 AM - 10:00 PM</p>
+                                    <p class="text-gray-300">24/7 Emergency Support Available</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glassmorphism p-8">
+                        <h3 class="text-2xl font-bold text-white mb-4">Quick Connect</h3>
+                        <div class="space-y-4">
+                            <button onclick="window.open('tel:+919999999999')" class="w-full btn-secondary text-left py-4 px-6">
+                                <i class="fas fa-phone-alt mr-3"></i> Call Now (Lucknow)
+                            </button>
+                            <button onclick="window.open('https://wa.me/919999999999')" class="w-full whatsapp-btn text-left py-4 px-6">
+                                <i class="fab fa-whatsapp mr-3"></i> WhatsApp Chat
+                            </button>
+                            <button onclick="showQuickEnquiry()" class="w-full btn-secondary text-left py-4 px-6">
+                                <i class="fas fa-question-circle mr-3"></i> Quick Enquiry
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glassmorphism mx-4 md:mx-8 mb-4 p-10">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-5 gap-10 mb-10">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center">
+                            <i class="fas fa-glass-cheers text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="text-2xl font-bold text-white">Elite<span class="text-purple-400">Events</span><span class="text-yellow-400">India</span></span>
+                            <p class="text-gray-400 text-sm">Premium Event Management Across India</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6">Creating unforgettable moments with 500+ professional staff members across 28+ cities in India.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-purple-600 transition">
+                            <i class="fab fa-facebook-f text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-blue-400 transition">
+                            <i class="fab fa-twitter text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-pink-600 transition">
+                            <i class="fab fa-instagram text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-blue-700 transition">
+                            <i class="fab fa-linkedin-in text-white"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition">Home</a></li>
+                        <li><a href="#events" class="text-gray-400 hover:text-white transition">Events</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition">Services</a></li>
+                        <li><a href="#portfolio" class="text-gray-400 hover:text-white transition">Portfolio</a></li>
+                        <li><a href="#book" class="text-gray-400 hover:text-white transition">Book Event</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-6">Services</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Wedding Planning</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Corporate Events</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Staffing Services</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Catering</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Photography</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-6">Newsletter</h4>
+                    <p class="text-gray-400 mb-4">Subscribe for updates and offers</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Your email" class="input-field rounded-r-none border-r-0">
+                        <button class="btn-primary rounded-l-none px-6">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-500 text-sm mt-4">No spam, unsubscribe anytime</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-8">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <p class="text-gray-500">&copy; 2024 EliteEventsIndia. All rights reserved.</p>
+                    </div>
+                    <div class="text-right">
+                        <a href="admin.html" class="text-gray-400 hover:text-white transition">Admin Panel</a>
+                        <span class="text-gray-600 mx-2">|</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition">Privacy Policy</a>
+                        <span class="text-gray-600 mx-2">|</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition">Terms & Conditions</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        // Supabase Configuration - USER PAGE (Anon Key)
+        const SUPABASE_URL = 'https://pyezjuvhvehobqrpzgtp.supabase.co'; // Replace with your Supabase URL
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5ZXpqdXZodmVob2JxcnB6Z3RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg2NjIxMzQsImV4cCI6MjA4NDIzODEzNH0.MJ8_0VQ8KHP0jPHBhOcNeIkZ6aO7sJvvxUQN1Fk3_oA'; // Replace with your Supabase anon key
+        
+        let supabaseClient = null;
+        
+        // Initialize Supabase for user page
+        function initSupabase() {
+            if (SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_URL !== 'YOUR_SUPABASE_URL_HERE') {
+                supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                console.log('Supabase initialized successfully for user page');
+                return true;
+            } else {
+                console.error('Please configure Supabase URL and Anon Key in the script');
+                showNotification('Please configure database connection', 'error');
+                return false;
+            }
+        }
+        
+        // Initialize Swiper
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Supabase
+            initSupabase();
+            
+            // Initialize portfolio slider
+            const portfolioSwiper = new Swiper('.portfolioSwiper', {
+                slidesPerView: 1,
+                spaceBetween: 30,
+                loop: true,
+                autoplay: {
+                    delay: 5000,
+                    disableOnInteraction: false,
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+                breakpoints: {
+                    640: {
+                        slidesPerView: 1,
+                    },
+                    768: {
+                        slidesPerView: 1,
+                    },
+                    1024: {
+                        slidesPerView: 1,
+                    },
+                },
+            });
+            
+            // Mobile menu toggle
+            document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+                const menu = document.getElementById('mobileMenu');
+                menu.classList.toggle('hidden');
+            });
+            
+            // Set minimum date for event booking
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const minDate = tomorrow.toISOString().split('T')[0];
+            const eventDateInput = document.getElementById('eventDate');
+            if (eventDateInput) {
+                eventDateInput.min = minDate;
+            }
+            
+            // Form submissions
+            document.getElementById('bookingForm').addEventListener('submit', handleBooking);
+            document.getElementById('contactForm').addEventListener('submit', handleContact);
+            document.getElementById('jobApplicationForm').addEventListener('submit', handleJobApplication);
+            
+            // Smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') === '#') return;
+                    
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 100,
+                            behavior: 'smooth'
+                        });
+                        
+                        document.getElementById('mobileMenu').classList.add('hidden');
+                    }
+                });
+            });
+            
+            // Auto-play location tags animation
+            animateLocationTags();
+        });
+        
+        function animateLocationTags() {
+            const tags = document.querySelectorAll('.location-tag');
+            tags.forEach((tag, index) => {
+                tag.style.animationDelay = `${index * 0.1}s`;
+            });
+        }
+        
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        function showBookingForm(eventType) {
+            const eventTypeSelect = document.getElementById('eventType');
+            if (eventTypeSelect) {
+                eventTypeSelect.value = eventType;
+                document.getElementById('book').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function applyForJob(position) {
+            const jobPositionSelect = document.getElementById('jobPosition');
+            if (jobPositionSelect) {
+                jobPositionSelect.value = position;
+                document.getElementById('careers').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function showQuickEnquiry() {
+            const contactSubject = document.getElementById('contactSubject');
+            if (contactSubject) {
+                contactSubject.value = 'Quick Enquiry';
+                document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        async function handleBooking(e) {
+            e.preventDefault();
+            
+            if (!supabaseClient) {
+                showNotification('Database not configured. Please contact administrator.', 'error');
+                return;
+            }
+            
+            const bookingData = {
+                name: document.getElementById('clientName').value.trim(),
+                email: document.getElementById('clientEmail').value.trim(),
+                phone: document.getElementById('clientPhone').value.trim(),
+                location: document.getElementById('eventLocation').value,
+                event_type: document.getElementById('eventType').value,
+                event_date: document.getElementById('eventDate').value,
+                guest_count: document.getElementById('guestCount').value,
+                requirements: document.getElementById('requirements').value.trim(),
+                created_at: new Date().toISOString(),
+                status: 'Pending'
+            };
+            
+            // Validate
+            if (!validateBooking(bookingData)) return;
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('bookings')
+                    .insert(bookingData)
+                    .select()
+                    .single();
+                
+                if (error) {
+                    console.error('Booking error:', error);
+                    showNotification('Error submitting booking. Please try again.', 'error');
+                    return;
+                }
+                
+                showNotification('Booking request submitted successfully! Our team will contact you within 30 minutes.', 'success');
+                document.getElementById('bookingForm').reset();
+                
+                // Reset date to minimum
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const minDate = tomorrow.toISOString().split('T')[0];
+                document.getElementById('eventDate').min = minDate;
+                
+            } catch (error) {
+                console.error('Booking error:', error);
+                showNotification('Error submitting booking. Please try again.', 'error');
+            }
+        }
+        
+        function validateBooking(data) {
+            if (!data.name || data.name.length < 2) {
+                showNotification('Please enter a valid name', 'error');
+                return false;
+            }
+            
+            if (!data.email || !data.email.includes('@')) {
+                showNotification('Please enter a valid email address', 'error');
+                return false;
+            }
+            
+            if (!data.phone || !/^\d{10}$/.test(data.phone)) {
+                showNotification('Please enter a valid 10-digit phone number', 'error');
+                return false;
+            }
+            
+            if (!data.location) {
+                showNotification('Please select your city/location', 'error');
+                return false;
+            }
+            
+            if (!data.event_type) {
+                showNotification('Please select an event type', 'error');
+                return false;
+            }
+            
+            if (!data.event_date) {
+                showNotification('Please select an event date', 'error');
+                return false;
+            }
+            
+            if (!data.guest_count) {
+                showNotification('Please select number of guests', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        async function handleJobApplication(e) {
+            e.preventDefault();
+            
+            if (!supabaseClient) {
+                showNotification('Database not configured. Please contact administrator.', 'error');
+                return;
+            }
+            
+            const jobData = {
+                name: document.getElementById('jobName').value.trim(),
+                mobile: document.getElementById('jobMobile').value.trim(),
+                email: document.getElementById('jobEmail').value.trim(),
+                city: document.getElementById('jobCity').value.trim(),
+                position: document.getElementById('jobPosition').value,
+                experience: parseInt(document.getElementById('jobExperience').value) || 0,
+                message: document.getElementById('jobMessage').value.trim(),
+                created_at: new Date().toISOString(),
+                status: 'Applied'
+            };
+            
+            if (!validateJobApplication(jobData)) return;
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('job_applications')
+                    .insert(jobData)
+                    .select()
+                    .single();
+                
+                if (error) {
+                    console.error('Job application error:', error);
+                    showNotification('Error submitting application. Please try again.', 'error');
+                    return;
+                }
+                
+                showNotification('Job application submitted successfully! We will contact you soon.', 'success');
+                document.getElementById('jobApplicationForm').reset();
+                
+            } catch (error) {
+                console.error('Job application error:', error);
+                showNotification('Error submitting application. Please try again.', 'error');
+            }
+        }
+        
+        function validateJobApplication(data) {
+            if (!data.name || data.name.length < 2) {
+                showNotification('Please enter a valid name', 'error');
+                return false;
+            }
+            
+            if (!data.mobile || !/^\d{10}$/.test(data.mobile)) {
+                showNotification('Please enter a valid 10-digit mobile number', 'error');
+                return false;
+            }
+            
+            if (!data.city) {
+                showNotification('Please enter your city', 'error');
+                return false;
+            }
+            
+            if (!data.position) {
+                showNotification('Please select a position', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        async function handleContact(e) {
+            e.preventDefault();
+            
+            if (!supabaseClient) {
+                showNotification('Database not configured. Please contact administrator.', 'error');
+                return;
+            }
+            
+            const contactData = {
+                name: document.getElementById('contactName').value.trim(),
+                email: document.getElementById('contactEmail').value.trim(),
+                subject: document.getElementById('contactSubject').value.trim(),
+                message: document.getElementById('contactMessage').value.trim(),
+                created_at: new Date().toISOString()
+            };
+            
+            if (!contactData.name || !contactData.email || !contactData.message || !contactData.subject) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('contacts')
+                    .insert(contactData)
+                    .select()
+                    .single();
+                
+                if (error) {
+                    console.error('Contact form error:', error);
+                    showNotification('Error sending message. Please try again.', 'error');
+                    return;
+                }
+                
+                showNotification('Message sent successfully! We will respond within 24 hours.', 'success');
+                document.getElementById('contactForm').reset();
+                
+            } catch (error) {
+                console.error('Contact form error:', error);
+                showNotification('Error sending message. Please try again.', 'error');
+            }
+        }
+        
+        // Auto-check and create tables if needed
+        async function checkAndCreateTables() {
+            if (!supabaseClient) return;
+            
+            try {
+                // Check if bookings table exists by trying to select from it
+                const { error: bookingsError } = await supabaseClient
+                    .from('bookings')
+                    .select('id')
+                    .limit(1);
+                
+                if (bookingsError && bookingsError.code === 'PGRST116') {
+                    // Table doesn't exist, show admin to run SQL
+                    console.log('Tables need to be created. Please run the SQL script in Supabase.');
+                }
+            } catch (error) {
+                console.error('Error checking tables:', error);
+            }
+        }
+        
+        // Call table check on load
+        setTimeout(checkAndCreateTables, 2000);
+    </script>
+</body>
+</html>
